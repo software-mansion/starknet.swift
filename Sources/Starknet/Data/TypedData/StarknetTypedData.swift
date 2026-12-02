@@ -734,10 +734,25 @@ extension StarknetTypedData.Element: CustomStringConvertible {
             f.toHex()
         case let .bool(b):
             String(b)
-        case .object:
-            String(describing: self)
-        case .array:
-            String(describing: self)
+        case let .object(o):
+            if o.isEmpty {
+                "[:]"
+            } else {
+                "[" + o.sorted { $0.key < $1.key }
+                    .map { "\(String(reflecting: $0.key)): \($0.value.nestedDescription)" }
+                    .joined(separator: ", ") + "]"
+            }
+        case let .array(a):
+            "[" + a.map(\.nestedDescription).joined(separator: ", ") + "]"
+        }
+    }
+
+    /// Quotes nested strings the same way Swift collections print their elements.
+    private var nestedDescription: String {
+        if case let .string(s) = self {
+            String(reflecting: s)
+        } else {
+            description
         }
     }
 }
