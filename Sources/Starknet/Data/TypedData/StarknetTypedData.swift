@@ -113,8 +113,8 @@ public struct StarknetTypedData: Codable, Equatable, Hashable {
         try self.verifyTypes()
     }
 
-    public init(types: [String: [any TypeDeclaration]], primaryType: String, domain: String, message _: String) throws {
-        guard let domainData = domain.data(using: .utf8), let messageData = domain.data(using: .utf8) else {
+    public init(types: [String: [any TypeDeclaration]], primaryType: String, domain: String, message: String) throws {
+        guard let domainData = domain.data(using: .utf8), let messageData = message.data(using: .utf8) else {
             throw StarknetTypedDataError.decodingError
         }
 
