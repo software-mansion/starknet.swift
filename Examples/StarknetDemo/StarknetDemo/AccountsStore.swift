@@ -102,7 +102,7 @@ class AccountsStore: ObservableObject {
 
         do {
             // Note that as it is a read only call, you can send it using provider.
-            let result = try await provider.callContract(call)
+            let result = try await provider.send(request: RequestBuilder.callContract(call))
 
             // This erc20 contract uses uint256 instead of felt for balances, which is stored
             // as two felts - lower and upper 128 bits of the uint256.
@@ -140,7 +140,7 @@ class AccountsStore: ObservableObject {
         let senderAccount = accounts[currentAccountIndex]
 
         Task {
-            let _ = try await senderAccount.executeV3(call: call)
+            _ = try await provider.send(request: senderAccount.executeV3(call: call))
 
             try await Task.sleep(nanoseconds: UInt64(Double(NSEC_PER_SEC)))
 
