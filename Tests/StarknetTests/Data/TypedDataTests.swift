@@ -464,7 +464,7 @@ final class TypedDataTests: XCTestCase {
             (.decimal(42), "42"),
             (.signedDecimal(-42), "-42"),
             (.felt(31), "0x1f"),
-            (.signedFelt(minusOne), minusOne.toHex()),
+            (.signedFelt(minusOne), "0x800000000000011000000000000000000000000000000000000000000000000"),
             (.bool(true), "true"),
         ]
 
@@ -484,12 +484,16 @@ final class TypedDataTests: XCTestCase {
             String(describing: StarknetTypedData.Element.object(["b": .string("x"), "a": .object(["c": .bool(false)])])),
             "[\"a\": [\"c\": false], \"b\": \"x\"]"
         )
+        // Inside regular Swift collections strings are quoted too.
+        XCTAssertEqual(String(describing: ["name": StarknetTypedData.Element.string("Alice")]), "[\"name\": \"Alice\"]")
+        XCTAssertEqual(String(describing: [StarknetTypedData.Element.string("Alice"), .array([.string("x")])]), "[\"Alice\", [\"x\"]]")
     }
 
-    func testTypedDataDescriptionWithArray() {
+    func testTypedDataDescriptionWithArray() throws {
         let typedData = Self.CasesRev0.tdFeltArr
 
-        XCTAssertEqual(String(describing: typedData.message["felts"]!), "[1, 2, 3]")
+        let felts = try XCTUnwrap(typedData.message["felts"])
+        XCTAssertEqual(String(describing: felts), "[1, 2, 3]")
         XCTAssertTrue(String(describing: typedData).contains("\"felts\": [1, 2, 3]"))
     }
 

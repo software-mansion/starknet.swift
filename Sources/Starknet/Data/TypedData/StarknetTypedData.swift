@@ -739,16 +739,18 @@ extension StarknetTypedData.Element: CustomStringConvertible {
                 "[:]"
             } else {
                 "[" + o.sorted { $0.key < $1.key }
-                    .map { "\(String(reflecting: $0.key)): \($0.value.nestedDescription)" }
+                    .map { "\(String(reflecting: $0.key)): \(String(reflecting: $0.value))" }
                     .joined(separator: ", ") + "]"
             }
         case let .array(a):
-            "[" + a.map(\.nestedDescription).joined(separator: ", ") + "]"
+            "[" + a.map { String(reflecting: $0) }.joined(separator: ", ") + "]"
         }
     }
+}
 
-    /// Quotes nested strings the same way Swift collections print their elements.
-    private var nestedDescription: String {
+extension StarknetTypedData.Element: CustomDebugStringConvertible {
+    /// Quotes strings the same way Swift collections print their elements.
+    public var debugDescription: String {
         if case let .string(s) = self {
             String(reflecting: s)
         } else {
