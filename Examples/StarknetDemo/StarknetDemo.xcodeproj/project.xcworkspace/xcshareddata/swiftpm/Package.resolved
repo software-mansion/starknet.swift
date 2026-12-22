@@ -1,12 +1,13 @@
 {
+  "originHash" : "fb86ce3d634515b035b38d23923da7cf87314ca18a1a7f57e8f562416a1129e7",
   "pins" : [
     {
       "identity" : "bigint",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/attaswift/BigInt.git",
       "state" : {
-        "revision" : "0ed110f7555c34ff468e72e1686e59721f2b0da6",
-        "version" : "5.3.0"
+        "revision" : "e07e00fa1fd435143a2dcf8b7eec9a7710b2fdfe",
+        "version" : "5.7.0"
       }
     },
     {
@@ -14,19 +15,10 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/krzyzanowskim/CryptoSwift.git",
       "state" : {
-        "revision" : "039f56c5d7960f277087a0be51f5eb04ed0ec073",
-        "version" : "1.5.1"
-      }
-    },
-    {
-      "identity" : "starknet.swift",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/software-mansion/starknet.swift.git",
-      "state" : {
-        "branch" : "main",
-        "revision" : "cefaf984c591ce9331ac8171a3e1f337482e2d00"
+        "revision" : "f2a627b84c1ff96f21ac2fcb623ab36142dd5512",
+        "version" : "1.10.0"
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }
