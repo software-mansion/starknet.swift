@@ -162,6 +162,20 @@ final class TypedDataTests: XCTestCase {
         )
     }
 
+    func testInitFromStringsUsesMessage() throws {
+        let typedData = try StarknetTypedData(
+            types: [
+                Self.domainTypeV1.0: Self.domainTypeV1.1,
+                "Mail": [StarknetTypedData.StandardType(name: "contents", type: "shortstring")],
+            ],
+            primaryType: "Mail",
+            domain: Self.exampleDomainV1,
+            message: "{\"contents\": \"hello\"}"
+        )
+
+        XCTAssertEqual(typedData.message, ["contents": .string("hello")])
+    }
+
     func testEncodeBool() throws {
         let cases: [(Any: Encodable, Felt)] = [(true, .one), (false, .zero), ("true", .one), ("false", .zero), ("0x1", .one), ("0x0", .zero), ("1", .one), ("0", .zero), (1, .one), (0, .zero)]
 
