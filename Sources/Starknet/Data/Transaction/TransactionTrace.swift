@@ -121,6 +121,21 @@ public struct StarknetRevertedInvokeTransactionTrace: StarknetInvokeTransactionT
     }
 }
 
+public struct StarknetDeclareTransactionTrace: StarknetTransactionTrace {
+    public let validateInvocation: StarknetFunctionInvocation?
+    public let feeTransferInvocation: StarknetFunctionInvocation?
+    public let stateDiff: StarknetStateDiff?
+    public let executionResources: StarknetExecutionResources
+    public let type: StarknetTransactionType = .declare
+
+    private enum CodingKeys: String, CodingKey {
+        case validateInvocation = "validate_invocation"
+        case feeTransferInvocation = "fee_transfer_invocation"
+        case stateDiff = "state_diff"
+        case executionResources = "execution_resources"
+    }
+}
+
 public struct StarknetDeployAccountTransactionTrace: StarknetTransactionTrace {
     public let validateInvocation: StarknetFunctionInvocation?
     public let constructorInvocation: StarknetFunctionInvocation
@@ -151,16 +166,32 @@ public struct StarknetL1HandlerTransactionTrace: StarknetTransactionTrace {
     }
 }
 
+public struct StarknetRevertedL1HandlerTransactionTrace: StarknetTransactionTrace {
+    public let functionInvocation: StarknetRevertedFunctionInvocation
+    public let stateDiff: StarknetStateDiff?
+    public let executionResources: StarknetExecutionResources
+    public let type: StarknetTransactionType = .l1Handler
+
+    private enum CodingKeys: String, CodingKey {
+        case functionInvocation = "function_invocation"
+        case stateDiff = "state_diff"
+        case executionResources = "execution_resources"
+    }
+}
+
 enum StarknetTransactionTraceWrapper: Decodable {
     fileprivate enum Keys: String, CodingKey {
         case executeInvocation = "execute_invocation"
+        case functionInvocation = "function_invocation"
         case type
     }
 
     case invoke(StarknetInvokeTransactionTrace)
     case revertedInvoke(StarknetRevertedInvokeTransactionTrace)
+    case declare(StarknetDeclareTransactionTrace)
     case deployAccount(StarknetDeployAccountTransactionTrace)
     case l1Handler(StarknetL1HandlerTransactionTrace)
+    case revertedL1Handler(StarknetRevertedL1HandlerTransactionTrace)
 
     var transactionTrace: any StarknetTransactionTrace {
         switch self {
@@ -168,9 +199,13 @@ enum StarknetTransactionTraceWrapper: Decodable {
             txTrace
         case let .revertedInvoke(txTrace):
             txTrace
+        case let .declare(txTrace):
+            txTrace
         case let .deployAccount(txTrace):
             txTrace
         case let .l1Handler(txTrace):
+            txTrace
+        case let .revertedL1Handler(txTrace):
             txTrace
         }
     }
@@ -179,7 +214,8 @@ enum StarknetTransactionTraceWrapper: Decodable {
         let container = try decoder.container(keyedBy: Keys.self)
 
         let type = try container.decode(StarknetTransactionType.self, forKey: Keys.type)
-        let revertedFunctionInvocation = try? container.decodeIfPresent(StarknetRevertedFunctionInvocation.self, forKey: Keys.executeInvocation)
+        let invocationKey = type == .l1Handler ? Keys.functionInvocation : Keys.executeInvocation
+        let revertedFunctionInvocation = try? container.decodeIfPresent(StarknetRevertedFunctionInvocation.self, forKey: invocationKey)
         let isReverted = revertedFunctionInvocation != nil
 
         switch (type, isReverted) {
@@ -187,10 +223,14 @@ enum StarknetTransactionTraceWrapper: Decodable {
             self = try .invoke(StarknetInvokeTransactionTrace(from: decoder))
         case (.invoke, true):
             self = try .revertedInvoke(StarknetRevertedInvokeTransactionTrace(from: decoder))
+        case (.declare, _):
+            self = try .declare(StarknetDeclareTransactionTrace(from: decoder))
         case (.deployAccount, _):
             self = try .deployAccount(StarknetDeployAccountTransactionTrace(from: decoder))
-        case (.l1Handler, _):
+        case (.l1Handler, false):
             self = try .l1Handler(StarknetL1HandlerTransactionTrace(from: decoder))
+        case (.l1Handler, true):
+            self = try .revertedL1Handler(StarknetRevertedL1HandlerTransactionTrace(from: decoder))
         default:
             throw DecodingError.dataCorruptedError(forKey: Keys.type, in: container, debugDescription: "Invalid transaction type (\(type))")
         }
