@@ -734,10 +734,27 @@ extension StarknetTypedData.Element: CustomStringConvertible {
             f.toHex()
         case let .bool(b):
             String(b)
-        case .object:
-            String(describing: self)
-        case .array:
-            String(describing: self)
+        case let .object(o):
+            if o.isEmpty {
+                "[:]"
+            } else {
+                "[" + o.sorted { $0.key < $1.key }
+                    .map { "\(String(reflecting: $0.key)): \(String(reflecting: $0.value))" }
+                    .joined(separator: ", ") + "]"
+            }
+        case let .array(a):
+            "[" + a.map { String(reflecting: $0) }.joined(separator: ", ") + "]"
+        }
+    }
+}
+
+extension StarknetTypedData.Element: CustomDebugStringConvertible {
+    /// Quotes strings the same way Swift collections print their elements.
+    public var debugDescription: String {
+        if case let .string(s) = self {
+            String(reflecting: s)
+        } else {
+            description
         }
     }
 }

@@ -457,6 +457,46 @@ final class TypedDataTests: XCTestCase {
         }
     }
 
+    func testElementDescriptionScalars() throws {
+        let minusOne = try XCTUnwrap(Felt(fromSigned: -1))
+        let cases: [(StarknetTypedData.Element, String)] = [
+            (.string("hello"), "hello"),
+            (.decimal(42), "42"),
+            (.signedDecimal(-42), "-42"),
+            (.felt(31), "0x1f"),
+            (.signedFelt(minusOne), "0x800000000000011000000000000000000000000000000000000000000000000"),
+            (.bool(true), "true"),
+        ]
+
+        cases.forEach { element, expected in
+            XCTAssertEqual(String(describing: element), expected)
+        }
+    }
+
+    func testElementDescriptionCollections() {
+        XCTAssertEqual(String(describing: StarknetTypedData.Element.array([])), "[]")
+        XCTAssertEqual(String(describing: StarknetTypedData.Element.object([:])), "[:]")
+        XCTAssertEqual(
+            String(describing: StarknetTypedData.Element.array([.felt(1), .string("a"), .array([.decimal(2)])])),
+            "[0x1, \"a\", [2]]"
+        )
+        XCTAssertEqual(
+            String(describing: StarknetTypedData.Element.object(["b": .string("x"), "a": .object(["c": .bool(false)])])),
+            "[\"a\": [\"c\": false], \"b\": \"x\"]"
+        )
+        // Inside regular Swift collections strings are quoted too.
+        XCTAssertEqual(String(describing: ["name": StarknetTypedData.Element.string("Alice")]), "[\"name\": \"Alice\"]")
+        XCTAssertEqual(String(describing: [StarknetTypedData.Element.string("Alice"), .array([.string("x")])]), "[\"Alice\", [\"x\"]]")
+    }
+
+    func testTypedDataDescriptionWithArray() throws {
+        let typedData = Self.CasesRev0.tdFeltArr
+
+        let felts = try XCTUnwrap(typedData.message["felts"])
+        XCTAssertEqual(String(describing: felts), "[1, 2, 3]")
+        XCTAssertTrue(String(describing: typedData).contains("\"felts\": [1, 2, 3]"))
+    }
+
     func testEncodingTimestamp() throws {
         let tdJsonStr = try loadTypedDataJsonStringFromFile(name: "typed_data_rev_1_timestamp_example")
         guard let tdEncodedContents = tdJsonStr.data(using: .utf8) else {
