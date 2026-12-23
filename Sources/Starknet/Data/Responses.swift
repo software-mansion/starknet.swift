@@ -159,7 +159,7 @@ public struct StarknetStateUpdate: Decodable, Equatable {
 }
 
 public struct StarknetPreConfirmedStateUpdate: Decodable, Equatable {
-    public let oldRoot: Felt
+    public let oldRoot: Felt?
     public let stateDiff: StarknetStateDiff
 
     enum CodingKeys: String, CodingKey {

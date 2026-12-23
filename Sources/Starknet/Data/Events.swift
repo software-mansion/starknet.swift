@@ -55,8 +55,8 @@ public struct StarknetEmittedEvent: Decodable, Equatable {
     public let address: Felt
     public let keys: [Felt]
     public let data: [Felt]
-    public let blockHash: Felt
-    public let blockNumber: UInt64
+    public let blockHash: Felt?
+    public let blockNumber: UInt64?
     public let transactionHash: Felt
     public let transactionIndex: UInt64
     public let eventIndex: UInt64
